@@ -1,0 +1,29 @@
+# Backend
+backend/**/bin/
+backend/**/obj/
+
+# Sauvegarde dépôt Git imbriqué (ne pas versionner)
+_backup-backend-git-repo/
+backend/*.user
+backend/appsettings.*.json
+!backend/appsettings.json
+!backend/appsettings.Development.json
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend-react/node_modules/
+frontend-react/dist/
+
+# IDE / OS
+.vs/
+.vscode/
+*.suo
+*.user
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+*.log
