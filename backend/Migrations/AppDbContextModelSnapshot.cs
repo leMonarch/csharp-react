@@ -36,6 +36,9 @@ namespace Api.Migrations
 
             modelBuilder.Entity("Api.Models.Item", b =>
                 {
+                    b.Property<string>("AssignedTo")
+                        .HasColumnType("longtext");
+
                     b.Property<int?>("CategoryId")
                         .HasColumnType("int");
 

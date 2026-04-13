@@ -55,6 +55,7 @@ public class ItemsController : ControllerBase
         existing.CategoryId = item.CategoryId;
         existing.DueDate = item.DueDate;
         existing.Priority = item.Priority;
+        existing.AssignedTo = item.AssignedTo;
         await _db.SaveChangesAsync(ct);
         return existing;
     }

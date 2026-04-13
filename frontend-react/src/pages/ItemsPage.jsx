@@ -4,6 +4,9 @@ import useDebouncedValue from '../hooks/useDebouncedValue'
 const API_ITEMS = '/api/items'
 const API_CATEGORIES = '/api/categories'
 
+/** Noms en dur pour le champ « Assigné à » (liste déroulante). */
+const ASSIGNE_OPTIONS = ['Alice Dupont', 'Bob Martin', 'Claire Bernard', 'David Leroy']
+
 export default function ItemsPage() {
   const [items, setItems] = useState([])
   const [categories, setCategories] = useState([])
@@ -12,6 +15,7 @@ export default function ItemsPage() {
   const [categoryId, setCategoryId] = useState('')
   const [priority, setPriority] = useState('1')
   const [dueDate, setDueDate] = useState('')
+  const [assignedTo, setAssignedTo] = useState('')
   const [searchName, setSearchName] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [editForm, setEditForm] = useState({})
@@ -70,6 +74,7 @@ export default function ItemsPage() {
           categoryId: categoryId ? Number(categoryId) : null,
           priority: Number(priority),
           dueDate: dueDate ? `${dueDate}T00:00:00.000Z` : null,
+          assignedTo: assignedTo.trim() || null,
         }),
       })
 
@@ -83,6 +88,7 @@ export default function ItemsPage() {
       setCategoryId('')
       setPriority('1')
       setDueDate('')
+      setAssignedTo('')
       await fetchItems()
     } catch (e) {
       setError(e.message)
@@ -101,6 +107,7 @@ export default function ItemsPage() {
       categoryId: item.categoryId ?? '',
       priority: item.priority ?? 1,
       dueDate: item.dueDate ? String(item.dueDate).slice(0, 10) : '',
+      assignedTo: item.assignedTo ?? '',
     })
   }
 
@@ -119,6 +126,7 @@ export default function ItemsPage() {
           categoryId: editForm.categoryId === '' ? null : Number(editForm.categoryId),
           priority: Number(editForm.priority),
           dueDate: editForm.dueDate ? `${editForm.dueDate}T00:00:00.000Z` : null,
+          assignedTo: editForm.assignedTo === '' ? null : editForm.assignedTo,
         }),
       })
       if (!response.ok) {
@@ -182,6 +190,14 @@ export default function ItemsPage() {
           <option value="2">Priorite haute</option>
         </select>
         <input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
+        <select value={assignedTo} onChange={(event) => setAssignedTo(event.target.value)}>
+          <option value="">Assigné à (optionnel)</option>
+          {ASSIGNE_OPTIONS.map((nom) => (
+            <option key={nom} value={nom}>
+              {nom}
+            </option>
+          ))}
+        </select>
         <button type="submit" disabled={loading || isSubmitting}>
           {isSubmitting ? 'Envoi...' : 'Ajouter'}
         </button>
@@ -251,6 +267,19 @@ export default function ItemsPage() {
                     value={editForm.dueDate ?? ''}
                     onChange={(event) => setEditForm((prev) => ({ ...prev, dueDate: event.target.value }))}
                   />
+                  <select
+                    value={editForm.assignedTo ?? ''}
+                    onChange={(event) =>
+                      setEditForm((prev) => ({ ...prev, assignedTo: event.target.value }))
+                    }
+                  >
+                    <option value="">Non assigné</option>
+                    {ASSIGNE_OPTIONS.map((nom) => (
+                      <option key={nom} value={nom}>
+                        {nom}
+                      </option>
+                    ))}
+                  </select>
                   <label className="checkbox-inline">
                     <input
                       type="checkbox"
@@ -272,6 +301,7 @@ export default function ItemsPage() {
                     #{item.id} - {item.name}
                   </span>
                   <span>{item.category?.name || 'Sans categorie'}</span>
+                  <span>Assigné : {item.assignedTo || '—'}</span>
                   <span>Priorite {item.priority}</span>
                   {item.isDone ? <span className="badge">Termine</span> : null}
                   <div className="actions">

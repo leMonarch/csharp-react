@@ -17,4 +17,7 @@ public class Item
     /// <summary>Catégorie optionnelle (user story « ajouter une catégorie »).</summary>
     public int? CategoryId { get; set; }
     public Category? Category { get; set; }
+
+    /// <summary>Nom de la personne assignée (liste côté UI pour l’instant).</summary>
+    public string? AssignedTo { get; set; }
 }
