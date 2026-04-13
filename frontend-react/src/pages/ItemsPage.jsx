@@ -7,6 +7,8 @@ const API_CATEGORIES = '/api/categories'
 /** Noms en dur pour le champ « Assigné à » (liste déroulante). */
 const ASSIGNE_OPTIONS = ['Alice Dupont', 'Bob Martin', 'Claire Bernard', 'David Leroy']
 
+const PRIORITY_LABELS = { 0: 'Basse', 1: 'Normale', 2: 'Haute' }
+
 export default function ItemsPage() {
   const [items, setItems] = useState([])
   const [categories, setCategories] = useState([])
@@ -159,59 +161,110 @@ export default function ItemsPage() {
   )
 
   return (
-    <section>
+    <section className="items-page">
       <h2>Items</h2>
       {error && <p className="error">{error}</p>}
 
-      <form className="form" onSubmit={createItem}>
-        <input
-          type="text"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Nom de l'item"
-        />
-        <input
-          type="text"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          placeholder="Description (optionnel)"
-        />
-        <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
-          <option value="">Sans categorie</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-        <select value={priority} onChange={(event) => setPriority(event.target.value)}>
-          <option value="0">Priorite basse</option>
-          <option value="1">Priorite normale</option>
-          <option value="2">Priorite haute</option>
-        </select>
-        <input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
-        <select value={assignedTo} onChange={(event) => setAssignedTo(event.target.value)}>
-          <option value="">Assigné à (optionnel)</option>
-          {ASSIGNE_OPTIONS.map((nom) => (
-            <option key={nom} value={nom}>
-              {nom}
-            </option>
-          ))}
-        </select>
-        <button type="submit" disabled={loading || isSubmitting}>
-          {isSubmitting ? 'Envoi...' : 'Ajouter'}
-        </button>
-      </form>
+      <div className="panel">
+        <h3 className="panel-heading">Ajouter un item</h3>
+        <form className="form-add" onSubmit={createItem}>
+          <div className="form-field">
+            <label htmlFor="item-name">Nom</label>
+            <input
+              id="item-name"
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Nom de l'item"
+              autoComplete="off"
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor="item-desc">Description</label>
+            <input
+              id="item-desc"
+              type="text"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="Optionnel"
+            />
+          </div>
+          <div className="form-row">
+            <div className="form-field">
+              <label htmlFor="item-category">Catégorie</label>
+              <select
+                id="item-category"
+                value={categoryId}
+                onChange={(event) => setCategoryId(event.target.value)}
+              >
+                <option value="">Sans catégorie</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="item-priority">Priorité</label>
+              <select
+                id="item-priority"
+                value={priority}
+                onChange={(event) => setPriority(event.target.value)}
+              >
+                <option value="0">Basse</option>
+                <option value="1">Normale</option>
+                <option value="2">Haute</option>
+              </select>
+            </div>
+          </div>
+          <div className="form-row">
+            <div className="form-field">
+              <label htmlFor="item-due">Échéance</label>
+              <input
+                id="item-due"
+                type="date"
+                value={dueDate}
+                onChange={(event) => setDueDate(event.target.value)}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="item-assigned">Assigné à</label>
+              <select
+                id="item-assigned"
+                value={assignedTo}
+                onChange={(event) => setAssignedTo(event.target.value)}
+              >
+                <option value="">Non assigné</option>
+                {ASSIGNE_OPTIONS.map((nom) => (
+                  <option key={nom} value={nom}>
+                    {nom}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="form-actions">
+            <button type="submit" disabled={loading || isSubmitting}>
+              {isSubmitting ? 'Envoi...' : 'Ajouter'}
+            </button>
+          </div>
+        </form>
+      </div>
 
-      <form className="form" onSubmit={(event) => event.preventDefault()}>
+      <div className="panel panel--search">
+        <label htmlFor="search-items" className="field-label">
+          Rechercher par nom d&apos;item
+        </label>
         <input
+          id="search-items"
           type="search"
           value={searchName}
           onChange={(event) => setSearchName(event.target.value)}
-          placeholder="Rechercher par nom (onChange)"
+          placeholder="Tapez pour filtrer la liste (instantané)"
+          autoComplete="off"
         />
-        <button type="button">Rechercher</button>
-      </form>
+      </div>
 
       {loading ? (
         <p>Chargement...</p>
@@ -220,67 +273,98 @@ export default function ItemsPage() {
       ) : filteredItems.length === 0 ? (
         <p className="empty">Aucun résultat pour cette recherche.</p>
       ) : (
-        <ul className="list">
+        <ul className="list list--items">
           {filteredItems.map((item) => (
-            <li key={item.id} className="item">
+            <li
+              key={item.id}
+              className={`item${editingId === item.id ? ' item--editing' : ''}`}
+            >
               {editingId === item.id ? (
-                <form className="form form-inline" onSubmit={saveEdit}>
-                  <input
-                    type="text"
-                    value={editForm.name ?? ''}
-                    onChange={(event) => setEditForm((prev) => ({ ...prev, name: event.target.value }))}
-                    placeholder="Nom"
-                  />
-                  <input
-                    type="text"
-                    value={editForm.description ?? ''}
-                    onChange={(event) =>
-                      setEditForm((prev) => ({ ...prev, description: event.target.value }))
-                    }
-                    placeholder="Description"
-                  />
-                  <select
-                    value={String(editForm.categoryId ?? '')}
-                    onChange={(event) =>
-                      setEditForm((prev) => ({ ...prev, categoryId: event.target.value }))
-                    }
-                  >
-                    <option value="">Sans categorie</option>
-                    {categories.map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={String(editForm.priority ?? 1)}
-                    onChange={(event) =>
-                      setEditForm((prev) => ({ ...prev, priority: event.target.value }))
-                    }
-                  >
-                    <option value="0">Basse</option>
-                    <option value="1">Normale</option>
-                    <option value="2">Haute</option>
-                  </select>
-                  <input
-                    type="date"
-                    value={editForm.dueDate ?? ''}
-                    onChange={(event) => setEditForm((prev) => ({ ...prev, dueDate: event.target.value }))}
-                  />
-                  <select
-                    value={editForm.assignedTo ?? ''}
-                    onChange={(event) =>
-                      setEditForm((prev) => ({ ...prev, assignedTo: event.target.value }))
-                    }
-                  >
-                    <option value="">Non assigné</option>
-                    {ASSIGNE_OPTIONS.map((nom) => (
-                      <option key={nom} value={nom}>
-                        {nom}
-                      </option>
-                    ))}
-                  </select>
-                  <label className="checkbox-inline">
+                <form className="form-add form-edit" onSubmit={saveEdit}>
+                  <div className="form-field">
+                    <label htmlFor={`edit-name-${item.id}`}>Nom</label>
+                    <input
+                      id={`edit-name-${item.id}`}
+                      type="text"
+                      value={editForm.name ?? ''}
+                      onChange={(event) => setEditForm((prev) => ({ ...prev, name: event.target.value }))}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor={`edit-desc-${item.id}`}>Description</label>
+                    <input
+                      id={`edit-desc-${item.id}`}
+                      type="text"
+                      value={editForm.description ?? ''}
+                      onChange={(event) =>
+                        setEditForm((prev) => ({ ...prev, description: event.target.value }))
+                      }
+                    />
+                  </div>
+                  <div className="form-row">
+                    <div className="form-field">
+                      <label htmlFor={`edit-cat-${item.id}`}>Catégorie</label>
+                      <select
+                        id={`edit-cat-${item.id}`}
+                        value={String(editForm.categoryId ?? '')}
+                        onChange={(event) =>
+                          setEditForm((prev) => ({ ...prev, categoryId: event.target.value }))
+                        }
+                      >
+                        <option value="">Sans catégorie</option>
+                        {categories.map((category) => (
+                          <option key={category.id} value={category.id}>
+                            {category.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor={`edit-prio-${item.id}`}>Priorité</label>
+                      <select
+                        id={`edit-prio-${item.id}`}
+                        value={String(editForm.priority ?? 1)}
+                        onChange={(event) =>
+                          setEditForm((prev) => ({ ...prev, priority: event.target.value }))
+                        }
+                      >
+                        <option value="0">Basse</option>
+                        <option value="1">Normale</option>
+                        <option value="2">Haute</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="form-row">
+                    <div className="form-field">
+                      <label htmlFor={`edit-due-${item.id}`}>Échéance</label>
+                      <input
+                        id={`edit-due-${item.id}`}
+                        type="date"
+                        value={editForm.dueDate ?? ''}
+                        onChange={(event) =>
+                          setEditForm((prev) => ({ ...prev, dueDate: event.target.value }))
+                        }
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor={`edit-assign-${item.id}`}>Assigné à</label>
+                      <select
+                        id={`edit-assign-${item.id}`}
+                        value={editForm.assignedTo ?? ''}
+                        onChange={(event) =>
+                          setEditForm((prev) => ({ ...prev, assignedTo: event.target.value }))
+                        }
+                      >
+                        <option value="">Non assigné</option>
+                        {ASSIGNE_OPTIONS.map((nom) => (
+                          <option key={nom} value={nom}>
+                            {nom}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <label className="form-checkbox">
                     <input
                       type="checkbox"
                       checked={Boolean(editForm.isDone)}
@@ -288,22 +372,34 @@ export default function ItemsPage() {
                         setEditForm((prev) => ({ ...prev, isDone: event.target.checked }))
                       }
                     />
-                    Termine
+                    Terminé
                   </label>
-                  <button type="submit">Enregistrer</button>
-                  <button type="button" onClick={() => setEditingId(null)}>
-                    Annuler
-                  </button>
+                  <div className="form-actions form-actions--split">
+                    <button type="submit">Enregistrer</button>
+                    <button type="button" className="btn-secondary" onClick={() => setEditingId(null)}>
+                      Annuler
+                    </button>
+                  </div>
                 </form>
               ) : (
                 <>
-                  <span>
-                    #{item.id} - {item.name}
-                  </span>
-                  <span>{item.category?.name || 'Sans categorie'}</span>
-                  <span>Assigné : {item.assignedTo || '—'}</span>
-                  <span>Priorite {item.priority}</span>
-                  {item.isDone ? <span className="badge">Termine</span> : null}
+                  <div className="item-body">
+                    <div className="item-head">
+                      <span className="item-title">
+                        #{item.id} · {item.name}
+                      </span>
+                      {item.isDone ? <span className="badge">Terminé</span> : null}
+                    </div>
+                    <div className="item-meta">
+                      <span className="item-meta-chip">{item.category?.name || 'Sans catégorie'}</span>
+                      <span className="item-meta-chip">
+                        Assigné : {item.assignedTo || '—'}
+                      </span>
+                      <span className="item-meta-chip">
+                        Priorité {PRIORITY_LABELS[item.priority] ?? item.priority}
+                      </span>
+                    </div>
+                  </div>
                   <div className="actions">
                     <button type="button" onClick={() => startEdit(item)}>
                       Modifier
