@@ -9,6 +9,30 @@ const ASSIGNE_OPTIONS = ['Alice Dupont', 'Bob Martin', 'Claire Bernard', 'David 
 
 const PRIORITY_LABELS = { 0: 'Basse', 1: 'Normale', 2: 'Haute' }
 
+/** L’API renvoie en camelCase ; on accepte aussi PascalCase si jamais la config JSON change. */
+function getItemAssignedTo(item) {
+  if (!item) return ''
+  return item.assignedTo ?? item.AssignedTo ?? ''
+}
+
+function AssigneeSelect({ id, value, onChange }) {
+  const v = value ?? ''
+  const horsListe = v !== '' && !ASSIGNE_OPTIONS.includes(v)
+  return (
+    <select id={id} value={v} onChange={onChange}>
+      <option value="">Non assigné</option>
+      {horsListe ? (
+        <option value={v}>{v} (hors liste)</option>
+      ) : null}
+      {ASSIGNE_OPTIONS.map((nom) => (
+        <option key={nom} value={nom}>
+          {nom}
+        </option>
+      ))}
+    </select>
+  )
+}
+
 export default function ItemsPage() {
   const [items, setItems] = useState([])
   const [categories, setCategories] = useState([])
@@ -109,7 +133,7 @@ export default function ItemsPage() {
       categoryId: item.categoryId ?? '',
       priority: item.priority ?? 1,
       dueDate: item.dueDate ? String(item.dueDate).slice(0, 10) : '',
-      assignedTo: item.assignedTo ?? '',
+      assignedTo: getItemAssignedTo(item),
     })
   }
 
@@ -230,18 +254,11 @@ export default function ItemsPage() {
             </div>
             <div className="form-field">
               <label htmlFor="item-assigned">Assigné à</label>
-              <select
+              <AssigneeSelect
                 id="item-assigned"
                 value={assignedTo}
                 onChange={(event) => setAssignedTo(event.target.value)}
-              >
-                <option value="">Non assigné</option>
-                {ASSIGNE_OPTIONS.map((nom) => (
-                  <option key={nom} value={nom}>
-                    {nom}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
           </div>
           <div className="form-actions">
@@ -348,20 +365,13 @@ export default function ItemsPage() {
                     </div>
                     <div className="form-field">
                       <label htmlFor={`edit-assign-${item.id}`}>Assigné à</label>
-                      <select
+                      <AssigneeSelect
                         id={`edit-assign-${item.id}`}
                         value={editForm.assignedTo ?? ''}
                         onChange={(event) =>
                           setEditForm((prev) => ({ ...prev, assignedTo: event.target.value }))
                         }
-                      >
-                        <option value="">Non assigné</option>
-                        {ASSIGNE_OPTIONS.map((nom) => (
-                          <option key={nom} value={nom}>
-                            {nom}
-                          </option>
-                        ))}
-                      </select>
+                      />
                     </div>
                   </div>
                   <label className="form-checkbox">
@@ -393,7 +403,7 @@ export default function ItemsPage() {
                     <div className="item-meta">
                       <span className="item-meta-chip">{item.category?.name || 'Sans catégorie'}</span>
                       <span className="item-meta-chip">
-                        Assigné : {item.assignedTo || '—'}
+                        Assigné à : {getItemAssignedTo(item) || '—'}
                       </span>
                       <span className="item-meta-chip">
                         Priorité {PRIORITY_LABELS[item.priority] ?? item.priority}

@@ -2,6 +2,9 @@
 
   <ItemGroup>
     <Compile Remove="Api.Tests\**" />
+    <!-- Le SDK Web inclut sinon tout le dossier du projet en Content → copie récursive Api.Tests vers bin\ -->
+    <Content Remove="Api.Tests\**" />
+    <None Remove="Api.Tests\**" />
   </ItemGroup>
 
   <PropertyGroup>

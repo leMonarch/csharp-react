@@ -114,6 +114,46 @@ public class ItemsControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task Create_AvecAssignedTo_PuisGet_RetourneLaValeur()
+    {
+        var item = new Item { Name = "Tâche", AssignedTo = "Alice Dupont" };
+        var createResponse = await _client.PostAsJsonAsync("/api/items", item);
+        createResponse.EnsureSuccessStatusCode();
+        var created = await createResponse.Content.ReadFromJsonAsync<Item>();
+        Assert.NotNull(created);
+        Assert.Equal("Alice Dupont", created.AssignedTo);
+
+        var getResponse = await _client.GetAsync($"/api/items/{created.Id}");
+        getResponse.EnsureSuccessStatusCode();
+        var fromApi = await getResponse.Content.ReadFromJsonAsync<Item>();
+        Assert.NotNull(fromApi);
+        Assert.Equal("Alice Dupont", fromApi.AssignedTo);
+    }
+
+    [Fact]
+    public async Task Update_ModifieAssignedTo_EtPersisteEnBase()
+    {
+        var item = new Item { Name = "Assignation", AssignedTo = "Bob Martin" };
+        var createResponse = await _client.PostAsJsonAsync("/api/items", item);
+        createResponse.EnsureSuccessStatusCode();
+        var created = await createResponse.Content.ReadFromJsonAsync<Item>();
+        Assert.NotNull(created);
+
+        created.AssignedTo = "Claire Bernard";
+        var updateResponse = await _client.PutAsJsonAsync($"/api/items/{created.Id}", created);
+        updateResponse.EnsureSuccessStatusCode();
+        var updated = await updateResponse.Content.ReadFromJsonAsync<Item>();
+        Assert.NotNull(updated);
+        Assert.Equal("Claire Bernard", updated.AssignedTo);
+
+        var getResponse = await _client.GetAsync($"/api/items/{created.Id}");
+        getResponse.EnsureSuccessStatusCode();
+        var fromApi = await getResponse.Content.ReadFromJsonAsync<Item>();
+        Assert.NotNull(fromApi);
+        Assert.Equal("Claire Bernard", fromApi.AssignedTo);
+    }
+
+    [Fact]
     public async Task Update_ModifiePriorite_EtPersisteEnBase()
     {
         var item = new Item { Name = "Priorité", Priority = ItemPriority.Normal };

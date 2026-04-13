@@ -38,6 +38,7 @@ public class ItemsController : ControllerBase
     {
         item.Id = 0;
         item.CreatedAt = DateTime.UtcNow;
+        item.AssignedTo = string.IsNullOrWhiteSpace(item.AssignedTo) ? null : item.AssignedTo.Trim();
         _db.Items.Add(item);
         await _db.SaveChangesAsync(ct);
         return CreatedAtAction(nameof(GetById), new { id = item.Id }, item);
@@ -55,7 +56,7 @@ public class ItemsController : ControllerBase
         existing.CategoryId = item.CategoryId;
         existing.DueDate = item.DueDate;
         existing.Priority = item.Priority;
-        existing.AssignedTo = item.AssignedTo;
+        existing.AssignedTo = string.IsNullOrWhiteSpace(item.AssignedTo) ? null : item.AssignedTo.Trim();
         await _db.SaveChangesAsync(ct);
         return existing;
     }
