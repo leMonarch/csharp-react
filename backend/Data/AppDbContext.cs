@@ -8,6 +8,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Api.Models.Item> Items => Set<Api.Models.Item>();
     public DbSet<Api.Models.Category> Categories => Set<Api.Models.Category>();
+    public DbSet<Api.Models.User> Users => Set<Api.Models.User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -17,5 +18,9 @@ public class AppDbContext : DbContext
             .WithMany()
             .HasForeignKey(i => i.CategoryId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Api.Models.User>()
+            .HasIndex(u => u.EmailNormalized)
+            .IsUnique();
     }
 }
